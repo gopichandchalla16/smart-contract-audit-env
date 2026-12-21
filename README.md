@@ -296,6 +296,18 @@ Authentication via `os.environ.get('HF_TOKEN')` or Colab Secrets. **Never hardco
 
 ---
 
+## Known Limitations
+
+- **The reward went up, but detection accuracy was not measured.** The 10.9x figure compares the logged training reward at step 10 (0.030) with step 200 (0.329). That training reward adds a format bonus of up to 0.3 and a coverage bonus of up to 0.2. Both come from regex checks for words such as VULNERABILITY, IMPACT, FIX and attacker, so part of the increase can come from using those words without finding more bugs. There is no held out evaluation.
+- **Training and grading use the same three contracts.** The environment has one hand written contract per difficulty (1, 3 and 5 vulnerabilities). Performance on contracts the model has not seen is unverified.
+- **The grader is keyword matching.** A finding counts as correct if it contains a listed synonym for the vulnerability. A vague or wrong report that contains the right phrase can score, and a correct report worded differently can be missed.
+- **The reward formula in this README is not what the code runs.** The reward function in the Full training notebook adds format and coverage bonuses and a penalty for claiming no vulnerability to the environment reward, clipped to a maximum of 1.5. It has no +0.1 delta bonus. The environment server scores each step between 0.01 and 0.99 (raw score capped at 0.97) from true positives, a severity bonus, a line number bonus, an explanation length bonus and a false positive penalty. It subtracts 0.05 from the step reward when the score does not improve.
+- **Results come from one run.** There is a single 200 step training run with no repeated seeds, so the size of the effect is uncertain.
+- **The repository structure section is out of date.** The files `server/env.py` and `server/models.py` listed above do not exist. The environment logic is in `server/smart_contract_audit_env_environment.py` and `server/app.py`, and `models.py` is at the repository root.
+- **`test_scores.py` is a smoke test against the live Space.** It calls the hosted Hugging Face Space over the network and only checks that scores fall in range. It is not a unit test of the grader.
+
+---
+
 ## 👤 Author
 
 **Gopichand Challa** — CSE Graduate | Web3 + AI Builder | Bengaluru, India
